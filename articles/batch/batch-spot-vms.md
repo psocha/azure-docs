@@ -2,7 +2,7 @@
 title: Run Batch workloads on cost-effective Spot VMs
 description: Learn how to provision Spot VMs to reduce the cost of Azure Batch workloads.
 ms.topic: how-to
-ms.date: 04/02/2025
+ms.date: 02/20/2025
 ms.custom:
 # Customer intent: "As a cloud solutions architect, I want to deploy Batch workloads using Spot VMs, so that I can reduce costs while managing jobs with flexible completion times and efficient resource allocation."
 ---
@@ -22,24 +22,24 @@ Spot VMs are offered at a reduced price compared with dedicated VMs. To learn mo
 Batch offers two types of low-cost preemptible VMs:
 
 - [Spot VMs](/azure/virtual-machines/spot-vms), a modern Azure-wide offering also available as single-instance VMs or Virtual Machine Scale Sets.
-- Low-priority VMs, a legacy offering only available through Azure Batch.
+- Low-priority VMs, a deprecated legacy offering only available through Azure Batch via Batch-managed accounts
 
-The type of node you get depends on your Batch account's pool allocation mode, which can be set during account creation. Batch accounts that use the **user subscription** pool allocation mode always get Spot VMs. Batch accounts that use the **Batch managed** pool allocation mode always get low-priority VMs.
-
-> [!WARNING]
-> Low-priority VMs will be retired after **30 September 2025**. Please [migrate to Spot VMs in Batch](low-priority-vms-retirement-migration-guide.md) before then.
+Low-priority VMs are deprecated as of 30 September 2025.
+Starting in March 2026, all new preemptible VMs allocated through Batch will be Spot VMs.
+Existing low-priority VMs will change under the hood into Spot VMs.
+This migration to Spot VMs only affects Batch-managed Batch accounts, as it has never been possible to allocate Spot VMs using a User-subscription Batch account.
+See the [low-priority to Spot migration guide](low-priority-vms-retirement-migration-guide.md) for details.
 
 Azure Spot VMs and Batch low-priority VMs are similar but have a few differences in behavior.
 
 | | Spot VMs | Low-priority VMs |
 |-|-|-|
-| **Supported Batch accounts** | User-subscription Batch accounts | Batch-managed Batch accounts |
-| **Supported Batch pool configurations** | Virtual Machine Configuration | Virtual Machine Configuration and Cloud Service Configuration (deprecated) |
+| **Supported Batch accounts** | User-subscription Batch accounts (starting December 2021) and Batch-managed Batch accounts (starting March 2026) | Batch-managed Batch accounts (until March 2026) |
 | **Available regions** | All regions that support [Spot VMs](/azure/virtual-machines/spot-vms) | All regions except Microsoft Azure operated by 21Vianet |
 | **Customer eligibility** | Not available for some subscription offer types. See more about [Spot limitations](/azure/virtual-machines/spot-vms#limitations). | Available for all Batch customers |
 | **Possible reasons for eviction** | Capacity | Capacity |
 | **Pricing Model** | Variable discounts relative to standard VM prices | Fixed discounts relative to standard VM prices |
-| **Quota model** | Subject to core quotas on your subscription | Subject to core quotas on your Batch account |
+| **Quota model** | Separate core quota from dedicated VMs | Separate core quota from dedicated VMs |
 | **Availability SLA** | None | None |
 
 ## Batch support for Spot VMs
@@ -163,7 +163,6 @@ To view these metrics in the Azure portal:
 ## Limitations
 
 - Spot VMs in Batch don't support setting a max price and don't support price-based evictions. They can only be evicted for capacity reasons.
-- Spot VMs are only available for Virtual Machine Configuration pools and not for Cloud Service Configuration pools, which are [deprecated](https://azure.microsoft.com/updates/azure-batch-cloudserviceconfiguration-pools-will-be-retired-on-29-february-2024/).
 - Spot VMs aren't available for some clouds, VM sizes, and subscription offer types. See more about [Spot VM limitations](/azure/virtual-machines/spot-vms#limitations).
 - Currently, [ephemeral OS disks](create-pool-ephemeral-os-disk.md) aren't supported with Spot VMs due to the service-managed eviction policy of *Stop-Deallocate*.
 
@@ -171,4 +170,4 @@ To view these metrics in the Azure portal:
 
 - Learn about the [Batch service workflow and primary resources](batch-service-workflow-features.md) such as pools, nodes, jobs, and tasks.
 - Learn about the [Batch APIs and tools](batch-apis-tools.md) available for building Batch solutions.
-- Start to plan the move from low-priority VMs to Spot VMs. If you use low-priority VMs with *Cloud Services Configuration* pools (which are [deprecated](https://azure.microsoft.com/updates/azure-batch-cloudserviceconfiguration-pools-will-be-retired-on-29-february-2024)), plan to migrate to [Virtual Machine Configuration pools](nodes-and-pools.md#configurations) instead.
+- Start to [plan the move from low-priority VMs to Spot VMs](low-priority-vms-retirement-migration-guide.md).
